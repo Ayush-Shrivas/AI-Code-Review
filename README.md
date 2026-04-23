@@ -1,50 +1,63 @@
 # AI Code Review SaaS Platform
 
-AI-powered code review platform built with:
+An AI-powered code review platform built to analyze source code and GitHub pull requests using static analysis, structured LLM review generation, asynchronous job processing, and a modern web interface.
 
-- FastAPI backend
-- Next.js frontend
-- MySQL database
-- Redis + Celery for background jobs
-- OpenAI for structured AI review generation
-- GitHub webhook integration for pull request reviews
+## Overview
+
+This project provides:
+
+- `FastAPI` backend APIs
+- `Next.js` frontend application
+- `MySQL` for persistence
+- `Redis` and `Celery` for background processing
+- `OpenAI` for structured AI review generation
+- `GitHub webhook` integration for pull request automation
+
+## Repository
+
+GitHub repository:
+
+```text
+https://github.com/Ayush-Shrivas/AI-Code-Review.git
+```
 
 ## Project Structure
 
 ```text
 ai-code-review/
 ├── apps/
-│   ├── backend/      # FastAPI API, AI layer, services, workers
-│   └── frontend/     # Next.js frontend
+│   ├── backend/                # FastAPI API, services, AI layer, workers
+│   └── frontend/               # Next.js frontend
 ├── packages/
-│   └── shared/       # Shared TypeScript contracts
+│   └── shared/                 # Shared TypeScript contracts
 ├── services/
-│   └── github-app/   # GitHub App notes/assets
+│   └── github-app/             # GitHub App notes and assets
 ├── infra/
-│   ├── docker/       # Docker Compose
-│   ├── github/       # CI references
-│   └── scripts/      # Setup helpers
+│   ├── docker/                 # Docker Compose configuration
+│   ├── github/                 # CI/CD references
+│   └── scripts/                # Setup and bootstrap scripts
+├── .github/
+│   └── workflows/              # GitHub Actions workflows
+├── package.json                # Workspace configuration
 └── README.md
 ```
 
-## Clone From Git
+## Clone the Repository
 
-If you are pulling this project from Git, run:
-
-```cmd
-git clone <your-repository-url>
-cd /d ai-code-review
+```bash
+git clone https://github.com/Ayush-Shrivas/AI-Code-Review.git
+cd AI-Code-Review
 ```
 
-If the folder already exists and you want the latest code:
+If you already have the repository locally and want the latest changes:
 
-```cmd
-git pull
+```bash
+git pull origin main
 ```
 
 ## Prerequisites
 
-Install these before running locally:
+Install the following tools before running the project locally:
 
 - Node.js 22+
 - npm
@@ -52,24 +65,33 @@ Install these before running locally:
 - MySQL 8+
 - Redis 7+
 
-## Local Configuration
+Optional:
 
-### 1. Create environment files
+- Docker Desktop
 
-From project root:
+## Environment Setup
+
+Create local environment files from the provided templates:
+
+```bash
+cp apps/backend/.env.example apps/backend/.env
+cp apps/frontend/.env.example apps/frontend/.env.local
+```
+
+On Windows Command Prompt:
 
 ```cmd
 copy apps\backend\.env.example apps\backend\.env
 copy apps\frontend\.env.example apps\frontend\.env.local
 ```
 
-### 2. Backend database settings
+## Database Configuration
 
-Current backend is configured for:
+The backend is currently configured for the following MySQL setup:
 
-- MySQL user: `root`
-- MySQL password: `root1234`
-- Database: `ai_code_review`
+- username: `root`
+- password: `root1234`
+- database: `ai_code_review`
 
 Default backend connection:
 
@@ -78,9 +100,9 @@ DATABASE_URL=mysql+aiomysql://root:root1234@localhost:3306/ai_code_review?charse
 REDIS_URL=redis://localhost:6379/0
 ```
 
-### 3. Create MySQL database
+## Create the MySQL Database
 
-Run this in MySQL:
+Run the following SQL in MySQL:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS ai_code_review
@@ -90,92 +112,119 @@ CREATE DATABASE IF NOT EXISTS ai_code_review
 
 You can also use:
 
-- `infra/scripts/create_mysql_database.sql`
+```text
+infra/scripts/create_mysql_database.sql
+```
 
 ## Install Dependencies
 
 ### Frontend
 
-```cmd
-cd /d "E:\Projects\AI Code Review\ai-code-review"
+From the repository root:
+
+```bash
 npm install
 ```
 
 ### Backend
 
+```bash
+cd apps/backend
+python -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+On Windows Command Prompt:
+
 ```cmd
-cd /d "E:\Projects\AI Code Review\ai-code-review\apps\backend"
+cd apps\backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## How To Run Locally
+## Run the Project Locally
 
-Run the project in separate terminals.
+Run the application in separate terminals.
 
 ### 1. Start Redis
 
 If Redis is installed locally:
 
-```cmd
+```bash
 redis-server
 ```
 
 If Redis is not installed locally but Docker is available:
 
-```cmd
+```bash
 docker run -d --name ai-code-review-redis -p 6379:6379 redis:7-alpine
 ```
 
-### 2. Start Backend API
+### 2. Start the Backend API
+
+```bash
+cd apps/backend
+source .venv/bin/activate
+uvicorn app.main:app --reload
+```
+
+On Windows Command Prompt:
 
 ```cmd
-cd /d "E:\Projects\AI Code Review\ai-code-review\apps\backend"
+cd apps\backend
 .venv\Scripts\activate
 uvicorn app.main:app --reload
 ```
 
-### 3. Start Celery Worker
+### 3. Start the Celery Worker
 
 Open a new terminal:
 
+```bash
+cd apps/backend
+source .venv/bin/activate
+celery -A app.workers.queue.celery_app worker --loglevel=INFO -Q reviews
+```
+
+On Windows Command Prompt:
+
 ```cmd
-cd /d "E:\Projects\AI Code Review\ai-code-review\apps\backend"
+cd apps\backend
 .venv\Scripts\activate
 celery -A app.workers.queue.celery_app worker --loglevel=INFO -Q reviews
 ```
 
-### 4. Start Frontend
+### 4. Start the Frontend
 
-Open another terminal:
+Open another terminal from the repository root:
 
-```cmd
-cd /d "E:\Projects\AI Code Review\ai-code-review"
+```bash
 npm run dev:frontend
 ```
 
 ## Application URLs
 
-After startup:
+After the services are running:
 
 - Frontend: `http://localhost:3000`
-- Backend docs: `http://127.0.0.1:8000/api/v1/docs`
-- Backend health: `http://127.0.0.1:8000/health`
+- Backend API docs: `http://127.0.0.1:8000/api/v1/docs`
+- Backend health endpoint: `http://127.0.0.1:8000/health`
 
-## How To Run With Docker
+## Run With Docker
 
-If you want to run the full stack with Docker:
+To run the full stack with Docker:
 
-```cmd
-cd /d "E:\Projects\AI Code Review\ai-code-review"
-docker compose -f infra\docker\docker-compose.yml up --build
+```bash
+docker compose -f infra/docker/docker-compose.yml up --build
 ```
 
-## Main Run Order
+## Recommended Startup Order
 
-Use this order for local development:
+For local development, start services in this order:
 
 1. MySQL
 2. Redis
@@ -185,30 +234,30 @@ Use this order for local development:
 
 ## Useful Commands
 
-### Reinstall frontend dependencies
+### Install frontend dependencies
 
-```cmd
-cd /d "E:\Projects\AI Code Review\ai-code-review"
+```bash
 npm install
 ```
 
-### Reinstall backend dependencies
+### Install backend dependencies
 
-```cmd
-cd /d "E:\Projects\AI Code Review\ai-code-review\apps\backend"
-.venv\Scripts\activate
+```bash
+cd apps/backend
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
 ### Pull latest code
 
-```cmd
-git pull
+```bash
+git pull origin main
 ```
 
 ## Notes
 
 - MySQL must be running before backend startup
 - Redis must be running before Celery worker startup
-- OpenAI reviews require `OPENAI_API_KEY` in `apps/backend/.env`
+- real AI reviews require `OPENAI_API_KEY` in `apps/backend/.env`
 - GitHub PR automation requires GitHub App credentials in `apps/backend/.env`
+- repository-relative commands are used intentionally so the README is suitable for GitHub and public sharing
