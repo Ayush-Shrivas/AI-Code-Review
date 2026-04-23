@@ -1,0 +1,15 @@
+{
+  "name": "ai-code-review-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/frontend",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev:frontend": "npm run dev --workspace @aicodereview/frontend",
+    "build:frontend": "npm run build --workspace @aicodereview/frontend",
+    "lint:frontend": "npm run lint --workspace @aicodereview/frontend",
+    "typecheck:frontend": "npm run typecheck --workspace @aicodereview/frontend"
+  }
+}
